@@ -4,9 +4,29 @@
   "description": "Prove which wallet paid to make a Texel output: the file's fingerprint, the payment on Robinhood Chain, and Texel's own sealed receipt. Plus a check for request mistakes before you pay.",
   "type": "module",
   "license": "MIT",
-  "bin": {"texel-proof": "bin/texel-proof.mjs"},
+  "bin": {
+    "texel-proof": "bin/texel-proof.mjs"
+  },
   "main": "src/texel.js",
-  "scripts": {"dev": "wrangler dev", "deploy": "wrangler deploy", "verify": "node bin/texel-proof.mjs verify"},
-  "dependencies": {"@openzeppelin/merkle-tree": "1.0.8"},
-  "devDependencies": {"wrangler": "4.100.0"}
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "verify": "node bin/texel-proof.mjs verify"
+  },
+  "dependencies": {
+    "@openzeppelin/merkle-tree": "1.0.8"
+  },
+  "devDependencies": {
+    "wrangler": "4.100.0"
+  },
+  "files": [
+    "bin",
+    "src/texel.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nebulamji/texel-proof.git"
+  }
 }
