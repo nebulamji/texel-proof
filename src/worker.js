@@ -33,6 +33,23 @@ async function checkFee(tx) {
 
 const rowToEntry = r => r && JSON.parse(r.entry);
 
+/** Count every use, so the service can show what it has done. Never blocks or fails the answer. */
+const logUse = (env, ctx, kind, ok, {output, wallet, model} = {}) => ctx?.waitUntil?.(env.DB.prepare('INSERT INTO uses (at, kind, ok, output_id, wallet, model) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+  .bind(new Date().toISOString(), kind, ok ? 1 : 0, output || null, wallet || null, model || null).run().catch(() => {}));
+
+async function stats(env) {
+  const one = (sql, ...b) => env.DB.prepare(sql).bind(...b).first();
+  const [proven, wallets, checks, lints, entries, models] = await Promise.all([
+    one("SELECT COUNT(DISTINCT output_id) n FROM uses WHERE kind = 'verify' AND ok = 1"),
+    one("SELECT COUNT(DISTINCT wallet) n FROM uses WHERE ok = 1 AND wallet IS NOT NULL"),
+    one("SELECT COUNT(*) n FROM uses WHERE kind = 'verify'"),
+    one("SELECT COUNT(*) n FROM uses WHERE kind = 'lint'"),
+    one('SELECT COUNT(*) n FROM book'),
+    env.DB.prepare("SELECT model, COUNT(DISTINCT output_id) n FROM uses WHERE kind = 'verify' AND ok = 1 GROUP BY model ORDER BY n DESC").all(),
+  ]);
+  return {piecesProven: proven.n, wallets: wallets.n, checks: checks.n, requestChecks: lints.n, registered: entries.n, byModel: Object.fromEntries(models.results.map(r => [r.model, r.n])), since: '2026-11-26'};
+}
+
 async function register(env, body) {
   const {output, tx, feeTx} = body || {};
   const p = await verify(output, tx, {url: env.RPC || RPC});
@@ -64,23 +81,30 @@ async function register(env, body) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname;
     if (req.method === 'OPTIONS') return new Response(null, {headers: {...CORS, 'access-control-allow-methods': 'GET, POST'}});
     try {
-      if (path === '/') return wantsJson(req, url) ? json({name: 'texel-proof', routes: ['GET /verify?output=&tx=', 'POST /lint', 'POST /register', 'GET /c/{n}', 'GET /register.jsonl', 'GET /llms.txt'], source: env.SOURCE}) : html(home(env));
+      if (path === '/') return wantsJson(req, url) ? json({name: 'texel-proof', routes: ['GET /verify?output=&tx=', 'POST /lint', 'POST /register', 'GET /stats', 'GET /c/{n}', 'GET /register.jsonl', 'GET /llms.txt'], source: env.SOURCE}) : html(home(env));
       if (path === '/llms.txt') return new Response(LLMS(url.origin, env.SOURCE), {headers: {'content-type': 'text/plain; charset=utf-8', ...CORS}});
       if (path === '/verify') {
         const q = req.method === 'POST' ? await req.json().catch(() => ({})) : Object.fromEntries(url.searchParams);
         const p = await verify(q.output, q.tx, {url: env.RPC || RPC});
+        logUse(env, ctx, 'verify', p.ok, {output: p.output?.id || q.output, wallet: p.paid?.wallet, model: p.output?.model});
         return json(p, p.ok ? 200 : 422);
       }
       if (path === '/lint') {
         const body = req.method === 'POST' ? await req.text() : url.searchParams.get('body');
         const r = await lint(body || '{}');
+        logUse(env, ctx, 'lint', r.ok, {model: r.model});
         return json(r, r.ok ? 200 : 422);
       }
-      if (path === '/register' && req.method === 'POST') return register(env, await req.json().catch(() => ({})));
+      if (path === '/register' && req.method === 'POST') {
+        const res = await register(env, await req.json().catch(() => ({})));
+        logUse(env, ctx, 'register', res.status === 201);
+        return res;
+      }
+      if (path === '/stats') return json(await stats(env));
       if (path === '/register.jsonl') {
         const {results} = await env.DB.prepare('SELECT entry FROM book ORDER BY n').all();
         return new Response(results.map(r => r.entry).join('\n') + (results.length ? '\n' : ''), {headers: {'content-type': 'application/x-ndjson', ...CORS}});

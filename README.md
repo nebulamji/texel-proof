@@ -32,6 +32,7 @@ const proof = await verify('vid_…', '0x…');   // {ok, id, says, file, paid, 
 | `POST /lint` | Checks a `POST /outputs` body against Texel's live model list. | free |
 | `POST /register` `{output, tx, feeTx}` | A numbered, public entry in the register. The first wallet to register a file holds it. | 0.01 USDG, free for JazzCat holders or 100,000 $JAZZ |
 | `GET /c/{n}` | One entry, as a page (or `?format=json`). | free |
+| `GET /stats` | What the service has done: pieces proven, wallets, checks, entries, by model. | free |
 | `GET /register.jsonl` | The whole register, append-only. Each entry carries the hash of the one before. | free |
 
 To register without holding, send 0.01 USDG on Robinhood Chain to `0x0C0B48Beba6c89CE591b0092B1F5EA83481D2906` and pass that transaction as `feeTx`. Each fee transaction pays for one entry. The register stores fingerprints only, never files.
