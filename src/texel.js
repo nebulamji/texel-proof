@@ -152,7 +152,7 @@ export async function verify(outputId, tx, {url = RPC} = {}) {
 }
 
 export function say(p) {
-  const r = p.receipt?.ok ? ` Texel's sealed receipts for ${p.receipt.hour}:00 UTC hold ${p.receipt.fits === 1 ? 'a receipt' : `${p.receipt.fits} receipts`} that fit it, and that hour's root matches Robinhood Chain.` : ' Texel\'s own receipt for it is not sealed yet.';
+  const r = p.receipt?.ok ? ` Texel's sealed receipts for ${p.receipt.hour}:00 UTC hold ${p.receipt.fits === 1 ? 'a receipt that fits' : `${p.receipt.fits} receipts that fit`} it, and that hour's root matches Robinhood Chain.` : ' Texel\'s own receipt for it is not sealed yet.';
   return `Wallet ${p.paid.wallet} paid ${Number(p.paid.usdgMicros) / 1e6} USDG on Robinhood Chain to make Texel output ${p.output.id} (${p.output.model}) at ${p.paid.paidAt}. The file Texel serves for it has sha256 ${p.file.sha256}.${r}`;
 }
 

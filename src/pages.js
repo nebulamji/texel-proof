@@ -53,7 +53,7 @@ r.textContent=j.ok?j.says+'\\n\\n'+JSON.stringify(j,null,2):'Not proven: '+j.why
 export const certPage = (e, env) => {
   const r = e.receipt;
   const receipt = r?.ok
-    ? `<span class="ok">Texel's sealed receipts for ${esc(r.hour)}:00 UTC hold ${r.fits === 1 ? 'a receipt' : esc(r.fits) + ' receipts'} that fit this piece, and that hour's root matches Robinhood Chain.</span>`
+    ? `<span class="ok">Texel's sealed receipts for ${esc(r.hour)}:00 UTC hold ${r.fits === 1 ? 'a receipt that fits' : esc(r.fits) + ' receipts that fit'} this piece, and that hour's root matches Robinhood Chain.</span>`
     : `<span class="warn">Texel's receipt for this hour isn't sealed yet. Texel seals each hour a few minutes after it ends.</span>`;
   return shell(`#${e.n} · Proof for a Texel piece`, `
 <p class="mute"><a href="/">Proof for Texel pieces</a> · register entry</p>
