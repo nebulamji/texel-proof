@@ -1,0 +1,13 @@
+name = "texel-proof"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+SOURCE = "https://github.com/nebulamji/texel-proof"
+ORIGIN = "https://texel-proof.departmentofjazz.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "texel-proof"
+database_id = "abfa0c6e-09ff-427d-9468-c1fde0fcba3b"
